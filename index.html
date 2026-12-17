@@ -3,63 +3,543 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A starting point for understanding the data structures behind a learning management system.">
-  <title>LMS Data Structure</title>
+  <meta name="theme-color" content="#174a53">
+  <meta name="description" content="A welcoming, interactive teaching companion built from your lesson spreadsheet.">
+  <title>Pharmacology Foundations — Teaching Companion</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      color-scheme: light;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: #17233b;
-      background: #f5f7fb;
+      color: #172f36;
+      background: #f5f8f6;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
+      --ink: #172f36;
+      --muted: #53696d;
+      --accent: #176b69;
+      --accent-dark: #124e50;
+      --accent-soft: #e7f3ef;
+      --line: #dce7e2;
+      --paper: #fff;
+      --shadow: 0 14px 36px rgb(22 57 53 / 8%);
+      --radius: 20px;
     }
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    .hero { padding: 5rem 1.5rem 4.5rem; color: white; background: linear-gradient(125deg, #102447, #225b78); }
-    .hero-inner, main, footer { width: min(100% - 3rem, 1024px); margin-inline: auto; }
-    .eyebrow { margin: 0 0 1rem; color: #9bd9dc; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-    h1 { max-width: 720px; margin: 0; font-size: clamp(2.5rem, 7vw, 4.5rem); line-height: 1.04; letter-spacing: -.045em; }
-    .intro { max-width: 660px; margin: 1.4rem 0 0; color: #d7e5ef; font-size: clamp(1.05rem, 2.5vw, 1.25rem); line-height: 1.7; }
-    main { padding-block: 3.5rem; }
-    .section-heading { margin: 0 0 .65rem; font-size: 1.65rem; letter-spacing: -.025em; }
-    .section-intro { max-width: 680px; margin: 0 0 1.6rem; color: #56657a; line-height: 1.7; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
-    article { padding: 1.35rem; border: 1px solid #e2e8f0; border-radius: 14px; background: white; box-shadow: 0 8px 24px #17233b0a; }
-    article h3 { margin: 0 0 .55rem; font-size: 1.05rem; }
-    article p { margin: 0; color: #56657a; line-height: 1.65; }
-    .flow { margin-top: 2rem; padding: 1.5rem; border-radius: 14px; color: #eaf5f7; background: #173a53; }
-    .flow h3 { margin: 0 0 .65rem; color: white; }
-    .flow p { margin: 0; line-height: 1.8; }
-    code { color: #b7eeee; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    footer { padding-block: 1.5rem 2.5rem; color: #65748a; font-size: .9rem; }
-    footer a { color: #17637b; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { min-width: 320px; margin: 0; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .topbar { position: sticky; z-index: 5; top: 0; border-bottom: 1px solid rgb(220 231 226 / 85%); background: rgb(255 255 255 / 94%); backdrop-filter: blur(14px); }
+    .topbar-inner { width: min(1180px, calc(100% - 40px)); min-height: 76px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); font-size: .96rem; font-weight: 750; letter-spacing: -.025em; white-space: nowrap; }
+    .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; color: white; background: var(--accent); font-size: 1.15rem; }
+    .tab-list { display: flex; align-items: center; gap: 5px; }
+    .tab { min-height: 42px; padding: 9px 15px; border: 0; border-radius: 12px; color: var(--muted); background: transparent; font-size: .92rem; font-weight: 650; transition: background .2s ease, color .2s ease; }
+    .tab:hover { color: var(--accent-dark); background: #f0f6f3; }
+    .tab[aria-selected="true"] { color: var(--accent-dark); background: var(--accent-soft); }
+    .page { width: min(1180px, calc(100% - 40px)); margin-inline: auto; padding-block: 42px 76px; }
+    .view[hidden] { display: none; }
+    .hero { position: relative; overflow: hidden; min-height: 360px; display: flex; align-items: center; padding: clamp(32px, 7vw, 78px); border-radius: 28px; color: white; background: linear-gradient(118deg, #123f48 0%, #176b69 57%, #438a73 100%); box-shadow: var(--shadow); }
+    .hero::after { content: ""; position: absolute; width: 380px; height: 380px; top: -135px; right: -75px; border: 1px solid rgb(255 255 255 / 18%); border-radius: 50%; box-shadow: 0 0 0 42px rgb(255 255 255 / 5%), 0 0 0 88px rgb(255 255 255 / 4%); pointer-events: none; }
+    .hero-copy { position: relative; z-index: 1; max-width: 760px; }
+    .eyebrow { margin: 0 0 16px; color: #b7e5d7; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { max-width: 720px; margin: 0; font-size: clamp(2.45rem, 6vw, 4.65rem); line-height: 1.04; letter-spacing: -.055em; }
+    .instructor { display: inline-block; margin: 21px 0 0; padding: 7px 12px; border: 1px solid rgb(255 255 255 / 44%); border-radius: 999px; color: #f0fffa; font-size: 1rem; }
+    .instructor span { font-weight: 700; }
+    .hero-intro { max-width: 680px; margin: 20px 0 0; color: #e1f1ec; font-size: clamp(1.02rem, 2vw, 1.15rem); line-height: 1.75; }
+    .section { margin-top: 40px; }
+    .section-heading { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; letter-spacing: -.035em; }
+    .section-lead { max-width: 710px; margin: 10px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.7; }
+    .load-card { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 22px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); box-shadow: 0 8px 26px rgb(22 57 53 / 4%); }
+    .load-copy { display: flex; align-items: flex-start; gap: 15px; }
+    .icon-box { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; color: var(--accent-dark); background: var(--accent-soft); font-size: 1.2rem; }
+    .load-copy h3 { margin: 1px 0 5px; font-size: 1.08rem; }
+    .load-copy p { margin: 0; color: var(--muted); line-height: 1.55; }
+    .file-wrap { flex: 0 0 auto; }
+    .file-label, .primary-button { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 12px 19px; border: 0; border-radius: 13px; color: white; background: var(--accent); font-weight: 750; text-decoration: none; transition: transform .18s ease, background .18s ease, box-shadow .18s ease; }
+    .file-label:hover, .primary-button:hover { transform: translateY(-1px); background: var(--accent-dark); box-shadow: 0 7px 18px rgb(23 107 105 / 20%); }
+    .file-label:focus-within, .primary-button:focus-visible, .tab:focus-visible, .topic-button:focus-visible, .secondary-button:focus-visible, .nav-card:focus-visible { outline: 3px solid #edbd6d; outline-offset: 3px; }
+    .file-label input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .file-state { min-height: 27px; margin: 12px 2px 0; color: var(--muted); font-size: .94rem; line-height: 1.5; }
+    .file-state[data-kind="success"] { color: #176044; font-weight: 700; }
+    .file-state[data-kind="error"] { color: #a13631; font-weight: 700; }
+    .nav-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 23px; }
+    .nav-card { min-height: 136px; display: flex; align-items: center; gap: 17px; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); text-align: left; background: white; box-shadow: 0 8px 26px rgb(22 57 53 / 4%); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .nav-card:hover { transform: translateY(-3px); border-color: #9dc9bc; box-shadow: var(--shadow); }
+    .nav-card .icon-box { width: 51px; height: 51px; font-size: 1.35rem; }
+    .nav-card strong { display: block; margin-bottom: 5px; font-size: 1.05rem; }
+    .nav-card small { color: var(--muted); font-size: .92rem; line-height: 1.5; }
+    .arrow { flex: 0 0 auto; margin-left: auto; color: var(--accent); font-size: 1.35rem; }
+    .highlight { margin-top: 32px; padding: clamp(22px, 4vw, 32px); border: 1px solid #d5e8df; border-radius: var(--radius); background: #eaf4ef; }
+    .highlight h2 { margin: 0; font-size: 1.4rem; letter-spacing: -.025em; }
+    .highlight ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 28px; margin: 19px 0 0; padding: 0; list-style: none; }
+    .highlight li { position: relative; padding-left: 27px; color: #385551; line-height: 1.58; }
+    .highlight li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--accent); font-weight: 900; }
+    .deploy { margin-top: 32px; padding: clamp(22px, 4vw, 32px); border: 1px solid var(--line); border-radius: var(--radius); background: white; }
+    .deploy h2 { margin: 0; font-size: 1.4rem; letter-spacing: -.025em; }
+    .deploy > p { margin: 8px 0 20px; color: var(--muted); line-height: 1.6; }
+    .deploy-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+    .deploy-fields label { display: block; margin-bottom: 7px; color: #314c4e; font-size: .9rem; font-weight: 720; }
+    .text-input { width: 100%; min-height: 48px; padding: 11px 13px; border: 1px solid #cbd9d4; border-radius: 11px; color: var(--ink); background: #fcfefd; }
+    .text-input:focus { outline: 3px solid rgb(23 107 105 / 16%); border-color: var(--accent); }
+    .text-input::placeholder { color: #859491; }
+    .deploy-actions { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+    .copy-status { min-height: 24px; color: #176044; font-weight: 700; }
+    .copy-status[data-kind="error"] { color: #a13631; }
+    .companion-header, .simulator-header { margin-bottom: 26px; }
+    .companion-header .eyebrow, .simulator-header .eyebrow { margin-bottom: 9px; color: var(--accent); }
+    .companion-layout { min-height: 490px; display: grid; grid-template-columns: minmax(220px, 290px) minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: white; box-shadow: 0 8px 26px rgb(22 57 53 / 4%); }
+    .topic-sidebar { padding: 21px 14px; border-right: 1px solid var(--line); background: #f9fbfa; }
+    .sidebar-heading { margin: 0 10px 13px; color: #6b7c7b; font-size: .75rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+    .topic-list { display: grid; gap: 5px; }
+    .topic-button { width: 100%; padding: 12px 11px; border: 0; border-radius: 10px; color: #415a5d; text-align: left; background: transparent; font-size: .93rem; font-weight: 620; line-height: 1.4; transition: background .16s ease, color .16s ease; }
+    .topic-button:hover { background: #edf4f1; }
+    .topic-button[aria-current="true"] { color: var(--accent-dark); background: #e2f0eb; font-weight: 750; }
+    .topic-panel { min-width: 0; padding: clamp(23px, 4vw, 38px); }
+    .topic-kicker { margin: 0 0 10px; color: var(--accent); font-size: .77rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .topic-title { margin: 0 0 25px; font-size: clamp(1.55rem, 3.2vw, 2.25rem); line-height: 1.2; letter-spacing: -.035em; }
+    .lesson-columns { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr); align-items: start; gap: 24px; }
+    .notes-panel h3, .activity-card h3 { margin: 0 0 14px; font-size: 1.15rem; }
+    .notes-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+    .notes-list li { position: relative; padding-left: 24px; color: #344e52; font-size: 1.08rem; line-height: 1.72; }
+    .notes-list li::before { content: ""; position: absolute; top: .7em; left: 1px; width: 9px; height: 9px; border-radius: 50%; background: #60a88e; box-shadow: 0 0 0 4px #e7f3ed; }
+    .activity-card { padding: 22px; border: 1px solid #d3e7df; border-radius: 16px; background: #eff7f3; }
+    .activity-card h3 { display: flex; align-items: center; gap: 9px; color: var(--accent-dark); }
+    .activity-card p { margin: 0; color: #395653; font-size: 1.03rem; line-height: 1.7; }
+    .secondary-button { min-height: 45px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; padding: 10px 15px; border: 1px solid #accfc2; border-radius: 11px; color: var(--accent-dark); background: white; font-weight: 750; transition: background .18s ease, border-color .18s ease; }
+    .secondary-button:hover { border-color: #72ac98; background: #f8fcfa; }
+    .companion-empty { margin-top: 18px; padding: 36px; border: 1px dashed #b9ccc5; border-radius: var(--radius); color: var(--muted); text-align: center; background: white; }
+    .companion-empty .icon-box { margin: 0 auto 15px; }
+    .companion-empty h3 { margin: 0 0 7px; color: var(--ink); }
+    .companion-empty p { max-width: 520px; margin: 0 auto; line-height: 1.65; }
+    .simulator-card { padding: clamp(23px, 5vw, 44px); border: 1px solid var(--line); border-radius: 24px; background: white; box-shadow: var(--shadow); }
+    .simulator-context { max-width: 760px; margin: 11px 0 29px; color: var(--muted); font-size: 1.05rem; line-height: 1.75; }
+    .dose-control { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 11px; }
+    .dose-control label { font-size: 1.08rem; font-weight: 800; }
+    .dose-value { min-width: 68px; padding: 7px 11px; border-radius: 10px; color: var(--accent-dark); text-align: center; background: var(--accent-soft); font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .range { width: 100%; height: 9px; margin: 9px 0 23px; border-radius: 99px; appearance: none; background: linear-gradient(90deg, #b9c3c4, #b9c3c4 20%, #5db48d 20%, #5db48d 70%, #e8756e 70%, #e8756e); cursor: pointer; }
+    .range::-webkit-slider-thumb { width: 25px; height: 25px; border: 4px solid white; border-radius: 50%; appearance: none; background: var(--accent-dark); box-shadow: 0 2px 8px rgb(0 0 0 / 23%); }
+    .range::-moz-range-thumb { width: 18px; height: 18px; border: 4px solid white; border-radius: 50%; background: var(--accent-dark); box-shadow: 0 2px 8px rgb(0 0 0 / 23%); }
+    .range:focus-visible { outline: 3px solid #edbd6d; outline-offset: 5px; }
+    .gauge { position: relative; display: flex; height: 30px; overflow: visible; border-radius: 999px; box-shadow: inset 0 1px 3px rgb(0 0 0 / 13%); }
+    .zone { height: 100%; }
+    .zone-low { width: 20%; border-radius: 999px 0 0 999px; background: #c6cecf; }
+    .zone-good { width: 50%; background: #74c49c; }
+    .zone-high { width: 30%; border-radius: 0 999px 999px 0; background: #ea8b83; }
+    .gauge-marker { position: absolute; top: -6px; left: 0; width: 4px; height: 42px; border: 1px solid white; border-radius: 5px; background: #183c40; box-shadow: 0 1px 6px rgb(0 0 0 / 35%); transform: translateX(-50%); transition: left .22s ease; }
+    .gauge-labels { display: flex; margin-top: 12px; color: #5b6d70; font-size: .85rem; font-weight: 720; text-align: center; }
+    .gauge-labels span:nth-child(1) { width: 20%; }
+    .gauge-labels span:nth-child(2) { width: 50%; }
+    .gauge-labels span:nth-child(3) { width: 30%; }
+    .status-message { margin: 24px 0 30px; padding: 15px 17px; border-left: 4px solid #91a1a1; border-radius: 0 12px 12px 0; color: #485c60; background: #f2f5f4; font-size: 1.03rem; font-weight: 720; line-height: 1.55; }
+    .status-message[data-zone="good"] { border-color: #3b9a6b; color: #216147; background: #edf7f0; }
+    .status-message[data-zone="high"] { border-color: #d25750; color: #973b36; background: #fff0ef; }
+    .meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .meter-heading { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 9px; color: #3d5558; font-size: .92rem; font-weight: 750; }
+    .meter-track { height: 13px; overflow: hidden; border-radius: 999px; background: #e8eeeb; }
+    .meter-fill { width: 0; height: 100%; border-radius: inherit; transition: width .32s ease; }
+    .meter-fill.effect { background: linear-gradient(90deg, #77c49e, #27845f); }
+    .meter-fill.risk { background: linear-gradient(90deg, #f3bb76, #d6534c); }
+    .simulation-note { margin: 27px 0 0; color: #6b7c7e; font-size: .91rem; line-height: 1.6; }
+    .footer { margin-top: 30px; color: #748481; font-size: .85rem; text-align: center; }
+    @media (max-width: 760px) {
+      .topbar-inner { width: min(100% - 24px, 1180px); min-height: auto; flex-direction: column; align-items: stretch; gap: 9px; padding: 12px 0 9px; }
+      .brand { justify-content: center; }
+      .tab-list { justify-content: center; }
+      .tab { flex: 1; padding-inline: 8px; font-size: .82rem; }
+      .page { width: min(100% - 24px, 1180px); padding-top: 23px; }
+      .hero { min-height: 0; padding: 42px 26px; }
+      .load-card { align-items: flex-start; flex-direction: column; }
+      .file-wrap { width: 100%; }
+      .file-label { width: 100%; }
+      .deploy-fields { grid-template-columns: 1fr; gap: 13px; }
+      .companion-layout { display: flex; flex-direction: column; }
+      .topic-sidebar { padding: 14px 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .sidebar-heading { margin: 0 3px 10px; }
+      .topic-list { display: flex; overflow-x: auto; gap: 7px; padding: 2px 1px 5px; scrollbar-width: thin; }
+      .topic-button { flex: 0 0 auto; width: max-content; max-width: 230px; padding: 9px 12px; border: 1px solid transparent; }
+      .topic-panel { padding: 24px 20px; }
+      .lesson-columns { grid-template-columns: 1fr; }
+      .highlight ul { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .brand { font-size: .87rem; }
+      .tab { min-height: 40px; padding-inline: 5px; font-size: .76rem; }
+      .hero { padding: 35px 22px; border-radius: 21px; }
+      .hero::after { right: -220px; }
+      .nav-cards, .meters { grid-template-columns: 1fr; }
+      .nav-card { min-height: 112px; padding: 17px; }
+      .gauge-labels { font-size: .72rem; }
+      .deploy-actions { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <header class="hero">
-    <div class="hero-inner">
-      <p class="eyebrow">A project starting point</p>
-      <h1>LMS Data Structure</h1>
-      <p class="intro">Explore how a learning management system can organize courses, people, enrollment, and learning activity into clear, connected data.</p>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>Teaching Companion</span></div>
+      <nav class="tab-list" role="tablist" aria-label="Main navigation">
+        <button class="tab" type="button" role="tab" id="tab-home" aria-controls="home" aria-selected="true" data-tab="home">Home</button>
+        <button class="tab" type="button" role="tab" id="tab-companion" aria-controls="companion" aria-selected="false" data-tab="companion">Lecture Companion</button>
+        <button class="tab" type="button" role="tab" id="tab-simulator" aria-controls="simulator" aria-selected="false" data-tab="simulator">Interactive Simulator</button>
+      </nav>
     </div>
   </header>
-  <main>
-    <section aria-labelledby="foundations-title">
-      <h2 class="section-heading" id="foundations-title">The building blocks</h2>
-      <p class="section-intro">A typical LMS model is made up of a few core records. Each record has its own identity, while relationships connect the learning experience end to end.</p>
-      <div class="grid">
-        <article><h3>Learners</h3><p>Represent the people taking courses, with a stable identifier and the profile details the platform needs.</p></article>
-        <article><h3>Courses</h3><p>Describe learning offerings, their content, availability, and the instructors responsible for them.</p></article>
-        <article><h3>Enrollments</h3><p>Connect learners to courses. A dedicated enrollment record can also track status, dates, and progress.</p></article>
-        <article><h3>Learning activity</h3><p>Capture work such as lessons, submissions, and results, linked to the learner and course it belongs to.</p></article>
+
+  <main class="page">
+    <section class="view" id="home" role="tabpanel" aria-labelledby="tab-home">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">A place to learn, explore &amp; practice</p>
+          <h1>Pharmacology Foundations — Teaching Companion</h1>
+          <p class="instructor"><span>Instructor:</span> Your Name Here</p>
+          <p class="hero-intro">Welcome! This companion brings your lesson notes and student activities together in one friendly place. Load your lesson spreadsheet to explore each topic, or try the interactive dose-response simulation. It is designed to make teaching concepts clear, engaging, and easy to revisit.</p>
+        </div>
       </div>
-      <div class="flow">
-        <h3>How the pieces connect</h3>
-        <p><code>Learner</code> → <code>Enrollment</code> → <code>Course</code> &nbsp; · &nbsp; <code>Course</code> → <code>Instructor</code> &nbsp; · &nbsp; <code>Activity</code> → <code>Learner + Course</code></p>
+
+      <section class="section" aria-labelledby="load-heading">
+        <h2 class="section-heading" id="load-heading">Start with your lesson file</h2>
+        <p class="section-lead">Your spreadsheet is the lesson plan. Choose it below and your topics will appear in the Lecture Companion—no editing the website needed.</p>
+        <div class="load-card">
+          <div class="load-copy">
+            <span class="icon-box" aria-hidden="true">↥</span>
+            <div><h3>Load Content File</h3><p>Select the Excel workbook with your lesson content.</p></div>
+          </div>
+          <div class="file-wrap">
+            <label class="file-label">Choose .xlsx file<input id="content-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+          </div>
+        </div>
+        <p class="file-state" id="file-state" role="status" aria-live="polite">Click 'Load Content File' and select your Lesson_Content.xlsx to begin.</p>
+      </section>
+
+      <section class="nav-cards" aria-label="Explore this site">
+        <button class="nav-card" type="button" data-go="companion"><span class="icon-box" aria-hidden="true">▤</span><span><strong>Go to Lecture Companion</strong><small>Browse your lesson topics, notes, and activities.</small></span><span class="arrow" aria-hidden="true">→</span></button>
+        <button class="nav-card" type="button" data-go="simulator"><span class="icon-box" aria-hidden="true">◉</span><span><strong>Try the Interactive Simulator</strong><small>Explore how a dose can change its effect and risk.</small></span><span class="arrow" aria-hidden="true">→</span></button>
+      </section>
+
+      <section class="highlight" aria-labelledby="highlights-title">
+        <h2 id="highlights-title">What This Site Demonstrates</h2>
+        <ul>
+          <li>Lesson content stays in one spreadsheet, so you can change subjects by editing the file.</li>
+          <li>No server or database is needed—this teaching companion runs right in your browser.</li>
+          <li>A simple slider shows how a dose can move from too little to a useful range to too much.</li>
+          <li>Each topic can create a ready-to-copy AI practice prompt in one click.</li>
+          <li>Publish the page once and share it with a simple link.</li>
+        </ul>
+      </section>
+
+      <section class="deploy" aria-labelledby="deploy-title">
+        <h2 id="deploy-title">Deploy This Page</h2>
+        <p>Fill in your GitHub details to create a step-by-step deployment prompt you can copy and use in your project folder.</p>
+        <div class="deploy-fields">
+          <div><label for="github-username">Your GitHub Username</label><input class="text-input" id="github-username" type="text" placeholder="e.g. jane-smith" autocomplete="off"></div>
+          <div><label for="repository-name">Your Repository Name</label><input class="text-input" id="repository-name" type="text" placeholder="e.g. teaching-companion" autocomplete="off"></div>
+          <div><label for="project-folder">Your Project Folder Path</label><input class="text-input" id="project-folder" type="text" placeholder="e.g. ~/Documents/teaching-site" autocomplete="off"></div>
+        </div>
+        <div class="deploy-actions">
+          <button class="primary-button" type="button" id="copy-deploy">Copy Deployment Prompt</button>
+          <span class="copy-status" id="deploy-status" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+      <p class="footer">A thoughtful little space for teaching and learning.</p>
+    </section>
+
+    <section class="view" id="companion" role="tabpanel" aria-labelledby="tab-companion" hidden>
+      <div class="companion-header">
+        <p class="eyebrow">Your lesson content, at a glance</p>
+        <h1 class="section-heading">Lecture Companion</h1>
+        <p class="section-lead">Choose a topic to view your teaching notes alongside its student activity.</p>
+      </div>
+      <div class="companion-empty" id="companion-empty">
+        <span class="icon-box" aria-hidden="true">▤</span>
+        <h3>Your lessons will appear here</h3>
+        <p>Go to the Home tab and load your Lesson_Content.xlsx file to get started. Your topics will be ready to browse here.</p>
+      </div>
+      <div class="companion-layout" id="companion-layout" hidden>
+        <aside class="topic-sidebar" aria-label="Lesson topics">
+          <p class="sidebar-heading">Lesson topics</p>
+          <div class="topic-list" id="topic-list"></div>
+        </aside>
+        <div class="topic-panel" id="topic-panel" aria-live="polite"></div>
       </div>
     </section>
+
+    <section class="view" id="simulator" role="tabpanel" aria-labelledby="tab-simulator" hidden>
+      <div class="simulator-header">
+        <p class="eyebrow">Explore a concept</p>
+        <h1 class="section-heading">Dose-Response Explorer</h1>
+        <p class="simulator-context">A medicine dose needs to be high enough to help, but not so high that it causes harm. This simple explorer connects to the idea of a therapeutic window—drag the slider to choose a dose and see what happens.</p>
+      </div>
+      <div class="simulator-card">
+        <div class="dose-control"><label for="dose-slider">Dose Amount</label><output class="dose-value" id="dose-value" for="dose-slider">50</output></div>
+        <input class="range" id="dose-slider" type="range" min="0" max="100" value="50" aria-label="Dose Amount">
+        <div class="gauge" role="img" aria-label="Dose zones: No Effect from 0 to 20, Therapeutic Window from 20 to 70, Risk of Toxicity from 70 to 100">
+          <div class="zone zone-low"></div><div class="zone zone-good"></div><div class="zone zone-high"></div>
+          <div class="gauge-marker" id="gauge-marker" aria-hidden="true"></div>
+        </div>
+        <div class="gauge-labels" aria-hidden="true"><span>No Effect<br>0–20</span><span>Therapeutic Window<br>20–70</span><span>Risk of Toxicity<br>70–100</span></div>
+        <p class="status-message" id="dose-status" data-zone="good" role="status" aria-live="polite">Good — this dose falls within the typical therapeutic window.</p>
+        <div class="meters">
+          <div>
+            <div class="meter-heading"><span>Effect Level</span><span id="effect-value">60%</span></div>
+            <div class="meter-track" role="progressbar" aria-label="Effect Level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"><div class="meter-fill effect" id="effect-bar" style="width: 60%"></div></div>
+          </div>
+          <div>
+            <div class="meter-heading"><span>Risk Level</span><span id="risk-value">0%</span></div>
+            <div class="meter-track" role="progressbar" aria-label="Risk Level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="meter-fill risk" id="risk-bar" style="width: 0%"></div></div>
+          </div>
+        </div>
+        <p class="simulation-note">This is a simplified teaching simulation to illustrate a concept, not real pharmacological data or medical advice.</p>
+      </div>
+      <p class="footer">A thoughtful little space for teaching and learning.</p>
+    </section>
   </main>
-  <footer>Built as a simple, dependency-free GitHub Pages site. <a href="https://github.com/reenasinghcs7-ml/LMS-DATA-_STRUCTURE">View the repository</a>.</footer>
+
+  <script>
+    (() => {
+      const requiredHeaders = [
+        "Topic Title",
+        "Teaching Notes (one point per line)",
+        "Student Activity",
+        "AI Prompt Seed (one short sentence)"
+      ];
+      let topics = [];
+      let activeTopicIndex = 0;
+      let copyTimer;
+
+      const tabs = Array.from(document.querySelectorAll("[data-tab]"));
+      const views = Array.from(document.querySelectorAll(".view"));
+      const fileInput = document.getElementById("content-file");
+      const fileState = document.getElementById("file-state");
+
+      function showTab(name) {
+        tabs.forEach((tab) => {
+          const selected = tab.dataset.tab === name;
+          tab.setAttribute("aria-selected", String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+        });
+        views.forEach((view) => { view.hidden = view.id !== name; });
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => showTab(tab.dataset.tab));
+        tab.addEventListener("keydown", (event) => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          const direction = event.key === "ArrowRight" ? 1 : -1;
+          const next = tabs[(index + direction + tabs.length) % tabs.length];
+          next.focus();
+          showTab(next.dataset.tab);
+        });
+      });
+      document.querySelectorAll("[data-go]").forEach((button) => {
+        button.addEventListener("click", () => showTab(button.dataset.go));
+      });
+
+      function setFileState(message, kind = "") {
+        fileState.textContent = message;
+        fileState.dataset.kind = kind;
+      }
+
+      function renderTopics() {
+        const list = document.getElementById("topic-list");
+        const panel = document.getElementById("topic-panel");
+        const empty = document.getElementById("companion-empty");
+        const layout = document.getElementById("companion-layout");
+        list.replaceChildren();
+        panel.replaceChildren();
+        empty.hidden = topics.length > 0;
+        layout.hidden = topics.length === 0;
+        if (topics.length === 0) return;
+
+        topics.forEach((topic, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "topic-button";
+          button.textContent = topic.title;
+          button.setAttribute("aria-current", String(index === activeTopicIndex));
+          button.addEventListener("click", () => {
+            activeTopicIndex = index;
+            renderTopics();
+          });
+          list.append(button);
+        });
+
+        const topic = topics[activeTopicIndex];
+        const kicker = document.createElement("p");
+        kicker.className = "topic-kicker";
+        kicker.textContent = `Topic ${activeTopicIndex + 1} of ${topics.length}`;
+        const title = document.createElement("h2");
+        title.className = "topic-title";
+        title.textContent = topic.title;
+        const columns = document.createElement("div");
+        columns.className = "lesson-columns";
+        const notes = document.createElement("section");
+        notes.className = "notes-panel";
+        const notesHeading = document.createElement("h3");
+        notesHeading.textContent = "Teaching Notes";
+        const notesList = document.createElement("ul");
+        notesList.className = "notes-list";
+        if (topic.teachingNotes.length) {
+          topic.teachingNotes.forEach((note) => {
+            const item = document.createElement("li");
+            item.textContent = note;
+            notesList.append(item);
+          });
+        } else {
+          const item = document.createElement("li");
+          item.textContent = "No teaching notes were provided for this topic.";
+          notesList.append(item);
+        }
+        notes.append(notesHeading, notesList);
+
+        const activity = document.createElement("section");
+        activity.className = "activity-card";
+        const activityHeading = document.createElement("h3");
+        activityHeading.textContent = "Student Activity";
+        const activityText = document.createElement("p");
+        activityText.textContent = topic.studentActivity || "No student activity was provided for this topic.";
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.className = "secondary-button";
+        copyButton.textContent = "Copy Student Prompt";
+        const copyStatus = document.createElement("span");
+        copyStatus.className = "copy-status";
+        copyStatus.setAttribute("role", "status");
+        copyStatus.setAttribute("aria-live", "polite");
+        copyButton.addEventListener("click", async () => {
+          const prompt = `I'm learning about ${topic.promptSeed}. Please explain it in simple terms with one real-life example, then give me 3 practice questions to test my understanding, one at a time, and tell me if my answers are right.`;
+          try {
+            await copyText(prompt);
+            flashStatus(copyStatus, "Copied!");
+          } catch (error) {
+            flashStatus(copyStatus, "Couldn't copy. Please check clipboard access and try again.", true);
+          }
+        });
+        activity.append(activityHeading, activityText, copyButton, copyStatus);
+        columns.append(notes, activity);
+        panel.append(kicker, title, columns);
+      }
+
+      fileInput.addEventListener("change", async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith(".xlsx")) {
+          setFileState("Please choose an .xlsx Excel workbook.", "error");
+          fileInput.value = "";
+          return;
+        }
+        if (typeof XLSX === "undefined") {
+          setFileState("The Excel reader could not load. Check your internet connection, then reload the page and try again.", "error");
+          fileInput.value = "";
+          return;
+        }
+        setFileState("Reading your workbook…");
+        try {
+          const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
+          const sheet = workbook.Sheets["Lesson Content"];
+          if (!sheet) throw new Error('The workbook does not contain a sheet named "Lesson Content".');
+          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "", raw: false });
+          if (!rows.length) throw new Error('The "Lesson Content" sheet is empty. Add the expected column headers in row 1.');
+          const headers = rows[0].map((value) => String(value).trim());
+          const missing = requiredHeaders.filter((header) => !headers.includes(header));
+          if (missing.length) throw new Error(`The "Lesson Content" sheet is missing these column headers: ${missing.join(", ")}.`);
+          const column = Object.fromEntries(requiredHeaders.map((header) => [header, headers.indexOf(header)]));
+          const cellText = (row, header) => String(row[column[header]] ?? "").trim();
+          const loadedTopics = rows.slice(1).filter((row) =>
+            requiredHeaders.some((header) => cellText(row, header) !== "")
+          ).map((row, index) => ({
+            title: cellText(row, "Topic Title") || `Untitled topic ${index + 1}`,
+            teachingNotes: cellText(row, "Teaching Notes (one point per line)")
+              .split(/\r\n|\n|\r/)
+              .map((note) => note.trim())
+              .filter(Boolean),
+            studentActivity: cellText(row, "Student Activity"),
+            promptSeed: cellText(row, "AI Prompt Seed (one short sentence)")
+          }));
+          if (loadedTopics.length === 0) throw new Error('No lesson topics were found below the header row in "Lesson Content".');
+          topics = loadedTopics;
+          activeTopicIndex = 0;
+          renderTopics();
+          setFileState(`Loaded ${topics.length} ${topics.length === 1 ? "topic" : "topics"} from ${file.name}.`, "success");
+        } catch (error) {
+          topics = [];
+          activeTopicIndex = 0;
+          renderTopics();
+          const message = error instanceof Error ? error.message : "The workbook could not be read.";
+          setFileState(`Couldn't load this file. ${message}`, "error");
+        } finally {
+          fileInput.value = "";
+        }
+      });
+
+      function flashStatus(element, message, isError = false) {
+        window.clearTimeout(copyTimer);
+        element.textContent = message;
+        element.dataset.kind = isError ? "error" : "";
+        if (!isError) {
+          copyTimer = window.setTimeout(() => {
+            element.textContent = "";
+            element.dataset.kind = "";
+          }, 1800);
+        }
+      }
+
+      async function copyText(text) {
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+          throw new Error("Clipboard access is unavailable.");
+        }
+        await navigator.clipboard.writeText(text);
+      }
+
+      document.getElementById("copy-deploy").addEventListener("click", async () => {
+        const username = document.getElementById("github-username").value.trim();
+        const repository = document.getElementById("repository-name").value.trim();
+        const folder = document.getElementById("project-folder").value.trim();
+        const status = document.getElementById("deploy-status");
+        if (!username || !repository || !folder) {
+          flashStatus(status, "Please fill in all three fields before copying.", true);
+          return;
+        }
+        const prompt = `Open a terminal in the folder ${folder}. Run these steps in order, confirming success after each one and showing me the full error message if any step fails: 1) git init (skip if already a git repository) 2) git add . 3) git commit -m "Initial commit" 4) git branch -M main 5) git remote add origin https://github.com/${username}/${repository}.git (skip if origin already exists) 6) git push -u origin main. Then tell me to go to the repository's Settings > Pages on GitHub, set Source to 'Deploy from a branch', Branch to 'main' with folder '/ (root)', and save.`;
+        try {
+          await copyText(prompt);
+          flashStatus(status, "Copied!");
+        } catch (error) {
+          flashStatus(status, "Couldn't copy. Please check clipboard access and try again.", true);
+        }
+      });
+
+      const slider = document.getElementById("dose-slider");
+      function updateDose() {
+        const dose = Number(slider.value);
+        const effect = Math.round(Math.max(0, Math.min(100, ((dose - 20) / 50) * 100)));
+        const risk = Math.round(Math.max(0, Math.min(100, ((dose - 70) / 30) * 100)));
+        document.getElementById("dose-value").textContent = String(dose);
+        document.getElementById("gauge-marker").style.left = `${dose}%`;
+        const status = document.getElementById("dose-status");
+        if (dose < 20) {
+          status.textContent = "Too low — this dose likely won't produce a therapeutic effect.";
+          status.dataset.zone = "low";
+        } else if (dose < 70) {
+          status.textContent = "Good — this dose falls within the typical therapeutic window.";
+          status.dataset.zone = "good";
+        } else {
+          status.textContent = "Too high — this dose risks side effects or toxicity.";
+          status.dataset.zone = "high";
+        }
+        document.getElementById("effect-bar").style.width = `${effect}%`;
+        document.getElementById("effect-value").textContent = `${effect}%`;
+        document.getElementById("effect-bar").parentElement.setAttribute("aria-valuenow", String(effect));
+        document.getElementById("risk-bar").style.width = `${risk}%`;
+        document.getElementById("risk-value").textContent = `${risk}%`;
+        document.getElementById("risk-bar").parentElement.setAttribute("aria-valuenow", String(risk));
+      }
+      slider.addEventListener("input", updateDose);
+      updateDose();
+    })();
+  </script>
 </body>
 </html>
