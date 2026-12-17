@@ -46,6 +46,15 @@
     .instructor { display: inline-block; margin: 21px 0 0; padding: 7px 12px; border: 1px solid rgb(255 255 255 / 44%); border-radius: 999px; color: #f0fffa; font-size: 1rem; }
     .instructor span { font-weight: 700; }
     .hero-intro { max-width: 680px; margin: 20px 0 0; color: #e1f1ec; font-size: clamp(1.02rem, 2vw, 1.15rem); line-height: 1.75; }
+    .profile-card { display: grid; grid-template-columns: 1.1fr .9fr; gap: 22px; align-items: center; margin-top: 22px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: white; box-shadow: 0 8px 26px rgb(22 57 53 / 4%); }
+    .profile-card h2 { margin: 0 0 8px; font-size: 1.55rem; letter-spacing: -.035em; }
+    .profile-role { margin: 0 0 16px; color: var(--accent); font-weight: 800; line-height: 1.55; }
+    .profile-summary { margin: 0 0 18px; color: var(--muted); line-height: 1.7; }
+    .profile-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .profile-links a { display: inline-flex; align-items: center; min-height: 42px; padding: 9px 13px; border: 1px solid #bdd7cd; border-radius: 11px; color: var(--accent-dark); background: #f7fbf9; text-decoration: none; font-weight: 750; }
+    .profile-links a:hover { border-color: #82b29f; background: var(--accent-soft); }
+    .profile-preview { height: 280px; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #edf2ef; }
+    .profile-preview iframe { width: 100%; height: 100%; border: 0; }
     .section { margin-top: 40px; }
     .section-heading { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; letter-spacing: -.035em; }
     .section-lead { max-width: 710px; margin: 10px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.7; }
@@ -160,6 +169,8 @@
       .topic-panel { padding: 24px 20px; }
       .lesson-columns { grid-template-columns: 1fr; }
       .highlight ul { grid-template-columns: 1fr; }
+      .profile-card { grid-template-columns: 1fr; }
+      .profile-preview { height: 360px; }
     }
     @media (max-width: 480px) {
       .brand { font-size: .87rem; }
@@ -194,10 +205,27 @@
         <div class="hero-copy">
           <p class="eyebrow">A place to learn, explore &amp; practice</p>
           <h1>Pharmacology Foundations — Teaching Companion</h1>
-          <p class="instructor"><span>Instructor:</span> Your Name Here</p>
+          <p class="instructor"><span>Instructor:</span> Reena Chauhan</p>
           <p class="hero-intro">Welcome! This companion brings your lesson notes and student activities together in one friendly place. Load your lesson spreadsheet to explore each topic, or try the interactive dose-response simulation. It is designed to make teaching concepts clear, engaging, and easy to revisit.</p>
         </div>
       </div>
+
+      <section class="profile-card" aria-labelledby="profile-title">
+        <div>
+          <p class="eyebrow" style="color: var(--accent);">About the Instructor</p>
+          <h2 id="profile-title">Reena Chauhan</h2>
+          <p class="profile-role">Assistant Professor — G H Raisoni College of Engineering &amp; Management, Nagpur</p>
+          <p class="profile-summary">Computer Science educator and GDSC Mentor with experience teaching engineering students and guiding postgraduate thesis work.</p>
+          <div class="profile-links">
+            <a href="mailto:reena241088@gmail.com">Email Reena</a>
+            <a href="https://www.linkedin.com/in/reena-chauhan-15b25014" target="_blank" rel="noopener noreferrer">LinkedIn Profile</a>
+            <a href="Profile.pdf" target="_blank" rel="noopener">Open Full Profile PDF</a>
+          </div>
+        </div>
+        <div class="profile-preview" aria-label="Preview of Reena Chauhan's profile PDF">
+          <iframe src="Profile.pdf#view=FitH" title="Reena Chauhan profile preview"></iframe>
+        </div>
+      </section>
 
       <section class="section" aria-labelledby="load-heading">
         <h2 class="section-heading" id="load-heading">Start with your lesson file</h2>
